@@ -3,261 +3,595 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Todo Uygulaması</title>
+  <title>Yapılacaklar</title>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary: #6366f1;
+      --primary-dark: #4f46e5;
+      --primary-light: #e0e7ff;
+      --danger: #ef4444;
+      --text: #1e1b4b;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --bg: #f0f2f5;
+      --card: #ffffff;
+    }
 
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background: #f0f2f5;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
       min-height: 100vh;
       display: flex;
       justify-content: center;
       align-items: flex-start;
       padding: 40px 16px;
+      color: var(--text);
     }
 
-    .container {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+    /* ── SCREENS ── */
+    .screen { display: none; width: 100%; max-width: 440px; }
+    .screen.active { display: block; }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.08);
+      overflow: hidden;
+    }
+
+    .card-header {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      padding: 36px 36px 32px;
+      text-align: center;
+    }
+    .card-header .icon { font-size: 44px; margin-bottom: 10px; }
+    .card-header h1 { color: #fff; font-size: 1.5rem; font-weight: 700; letter-spacing: -0.3px; }
+    .card-header p  { color: rgba(255,255,255,0.8); font-size: 0.875rem; margin-top: 6px; }
+
+    .card-body { padding: 32px 36px; }
+
+    /* ── FORM ── */
+    .form-group { margin-bottom: 18px; }
+    .form-group label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+    }
+    .form-group input {
       width: 100%;
-      max-width: 480px;
-      padding: 32px;
-    }
-
-    h1 { font-size: 1.6rem; color: #1a1a2e; margin-bottom: 24px; }
-
-    .input-row { display: flex; gap: 8px; margin-bottom: 24px; }
-
-    .input-row input {
-      flex: 1;
-      padding: 10px 14px;
-      border: 2px solid #e2e8f0;
-      border-radius: 8px;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
       font-size: 0.95rem;
       outline: none;
       transition: border-color 0.2s;
+      color: var(--text);
     }
-    .input-row input:focus { border-color: #6366f1; }
+    .form-group input:focus { border-color: var(--primary); }
 
-    .input-row button {
-      padding: 10px 18px;
-      background: #6366f1;
-      color: #fff;
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 12px;
       border: none;
-      border-radius: 8px;
+      border-radius: 9px;
       font-size: 0.95rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: background 0.2s;
+      transition: opacity 0.2s, background 0.2s;
     }
-    .input-row button:hover { background: #4f46e5; }
-    .input-row button:disabled { background: #a5b4fc; cursor: not-allowed; }
-
-    .filters { display: flex; gap: 6px; margin-bottom: 16px; }
-    .filters button {
-      padding: 6px 14px;
-      border: 2px solid #e2e8f0;
-      border-radius: 20px;
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-primary { background: linear-gradient(135deg, #6366f1, #8b5cf6); color: #fff; }
+    .btn-primary:hover:not(:disabled) { opacity: 0.9; }
+    .btn-ghost {
       background: transparent;
-      font-size: 0.85rem;
-      cursor: pointer;
-      color: #64748b;
-      transition: all 0.2s;
+      color: var(--primary);
+      border: 2px solid var(--primary-light);
+      margin-top: 10px;
     }
-    .filters button.active { border-color: #6366f1; background: #6366f1; color: #fff; }
+    .btn-ghost:hover:not(:disabled) { background: var(--primary-light); }
 
-    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+    .divider { text-align: center; color: var(--muted); font-size: 0.82rem; margin: 18px 0; }
 
-    .todo-item {
+    .link-btn {
+      background: none; border: none;
+      color: var(--primary); font-size: 0.9rem;
+      cursor: pointer; text-decoration: underline;
+      font-weight: 600;
+    }
+    .link-btn:hover { color: var(--primary-dark); }
+
+    /* ── ALERT ── */
+    .alert {
+      border-radius: 9px;
+      padding: 12px 14px;
+      font-size: 0.875rem;
+      margin-bottom: 18px;
+      line-height: 1.5;
+      display: none;
+    }
+    .alert.show { display: block; }
+    .alert-error   { background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }
+    .alert-success { background: #d1fae5; color: #065f46; border: 1px solid #6ee7b7; }
+    .alert-info    { background: var(--primary-light); color: #3730a3; border: 1px solid #a5b4fc; }
+
+    /* ── EMAIL SENT SCREEN ── */
+    .big-icon { font-size: 64px; text-align: center; margin-bottom: 16px; }
+    .email-sent-text { text-align: center; }
+    .email-sent-text h2 { font-size: 1.3rem; font-weight: 700; margin-bottom: 10px; }
+    .email-sent-text p  { color: var(--muted); font-size: 0.9rem; line-height: 1.6; }
+    .email-sent-text strong { color: var(--primary); }
+
+    /* ── CONFIRMED SCREEN ── */
+    .confirmed-body { text-align: center; padding: 40px 36px; }
+    .confirmed-body h2 { font-size: 1.3rem; font-weight: 700; margin: 16px 0 10px; }
+    .confirmed-body p  { color: var(--muted); font-size: 0.9rem; margin-bottom: 24px; }
+
+    /* ── TODO APP ── */
+    #app-screen { max-width: 520px; }
+
+    .app-header {
+      background: linear-gradient(135deg, #6366f1, #8b5cf6);
+      padding: 22px 28px;
       display: flex;
       align-items: center;
-      gap: 12px;
-      padding: 12px 14px;
-      border: 2px solid #e2e8f0;
-      border-radius: 8px;
-      transition: border-color 0.2s;
+      justify-content: space-between;
+      border-radius: 16px 16px 0 0;
     }
+    .app-header-left h1 { color: #fff; font-size: 1.2rem; font-weight: 700; }
+    .app-header-left p  { color: rgba(255,255,255,0.75); font-size: 0.8rem; margin-top: 2px; }
+
+    .logout-btn {
+      background: rgba(255,255,255,0.15);
+      border: 1px solid rgba(255,255,255,0.3);
+      color: #fff;
+      padding: 7px 14px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: background 0.2s;
+    }
+    .logout-btn:hover { background: rgba(255,255,255,0.25); }
+
+    .app-body { background: var(--card); border-radius: 0 0 16px 16px; box-shadow: 0 4px 24px rgba(0,0,0,0.08); padding: 24px 28px; }
+
+    .input-row { display: flex; gap: 8px; margin-bottom: 20px; }
+    .input-row input {
+      flex: 1; padding: 10px 14px;
+      border: 2px solid var(--border);
+      border-radius: 9px; font-size: 0.95rem;
+      outline: none; transition: border-color 0.2s;
+    }
+    .input-row input:focus { border-color: var(--primary); }
+    .input-row .add-btn {
+      padding: 10px 18px;
+      background: var(--primary); color: #fff;
+      border: none; border-radius: 9px;
+      font-size: 0.95rem; font-weight: 600;
+      cursor: pointer; transition: background 0.2s;
+      white-space: nowrap;
+    }
+    .input-row .add-btn:hover:not(:disabled) { background: var(--primary-dark); }
+    .input-row .add-btn:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .filters { display: flex; gap: 6px; margin-bottom: 16px; flex-wrap: wrap; }
+    .filters button {
+      padding: 5px 14px;
+      border: 2px solid var(--border);
+      border-radius: 20px;
+      background: transparent;
+      font-size: 0.83rem; font-weight: 500;
+      cursor: pointer; color: var(--muted);
+      transition: all 0.2s;
+    }
+    .filters button.active { border-color: var(--primary); background: var(--primary); color: #fff; }
+
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 9px; min-height: 40px; }
+
+    .todo-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 11px 14px;
+      border: 2px solid var(--border);
+      border-radius: 9px;
+      transition: border-color 0.18s, opacity 0.18s;
+      animation: fadeIn 0.2s ease;
+    }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
     .todo-item:hover { border-color: #c7d2fe; }
-    .todo-item.completed { opacity: 0.55; }
+    .todo-item.completed { opacity: 0.5; }
 
     .todo-item input[type="checkbox"] {
       width: 18px; height: 18px;
-      accent-color: #6366f1;
+      accent-color: var(--primary);
       cursor: pointer; flex-shrink: 0;
     }
+    .todo-text { flex: 1; font-size: 0.93rem; word-break: break-word; }
+    .todo-item.completed .todo-text { text-decoration: line-through; color: var(--muted); }
 
-    .todo-text { flex: 1; font-size: 0.95rem; color: #1a1a2e; word-break: break-word; }
-    .todo-item.completed .todo-text { text-decoration: line-through; color: #94a3b8; }
-
-    .delete-btn {
+    .del-btn {
       background: none; border: none;
-      color: #cbd5e1; font-size: 1.1rem;
-      cursor: pointer; line-height: 1;
-      transition: color 0.2s; flex-shrink: 0;
+      color: #d1d5db; font-size: 1rem;
+      cursor: pointer; transition: color 0.18s; flex-shrink: 0;
+      line-height: 1;
     }
-    .delete-btn:hover { color: #ef4444; }
+    .del-btn:hover { color: var(--danger); }
 
-    .empty { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 32px 0; }
-
-    .footer {
-      margin-top: 20px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      color: #94a3b8;
+    .app-footer {
+      margin-top: 16px;
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 0.8rem; color: var(--muted);
     }
-
     .clear-btn {
       background: none; border: none;
-      color: #94a3b8; cursor: pointer;
-      font-size: 0.82rem;
-      text-decoration: underline;
+      color: var(--muted); font-size: 0.8rem;
+      cursor: pointer; text-decoration: underline;
       transition: color 0.2s;
     }
-    .clear-btn:hover { color: #ef4444; }
+    .clear-btn:hover { color: var(--danger); }
 
-    .status {
-      font-size: 0.78rem;
-      padding: 4px 10px;
-      border-radius: 6px;
-      margin-bottom: 12px;
-      display: none;
+    .app-alert {
+      font-size: 0.82rem; padding: 8px 12px;
+      border-radius: 7px; margin-bottom: 14px; display: none;
     }
-    .status.error { display: block; background: #fee2e2; color: #dc2626; }
-    .status.loading { display: block; background: #e0e7ff; color: #4f46e5; }
+    .app-alert.show { display: block; }
+    .app-alert.error   { background: #fee2e2; color: #b91c1c; }
+    .app-alert.loading { background: var(--primary-light); color: #3730a3; }
+
+    .empty { text-align: center; color: #d1d5db; font-size: 0.88rem; padding: 28px 0; }
 
     .spinner {
-      display: inline-block;
-      width: 14px; height: 14px;
-      border: 2px solid #c7d2fe;
-      border-top-color: #6366f1;
-      border-radius: 50%;
-      animation: spin 0.6s linear infinite;
-      vertical-align: middle;
-      margin-right: 4px;
+      display: inline-block; width: 13px; height: 13px;
+      border: 2px solid #a5b4fc; border-top-color: var(--primary);
+      border-radius: 50%; animation: spin 0.6s linear infinite;
+      vertical-align: middle; margin-right: 5px;
     }
     @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-<div class="container">
-  <h1>Yapılacaklar</h1>
 
-  <div class="input-row">
-    <input type="text" id="todo-input" placeholder="Yeni görev ekle..." maxlength="120">
-    <button id="add-btn" onclick="addTodo()">Ekle</button>
+<!-- ① GİRİŞ -->
+<div id="login-screen" class="screen active">
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">📝</div>
+      <h1>Yapılacaklar</h1>
+      <p>Hesabınıza giriş yapın</p>
+    </div>
+    <div class="card-body">
+      <div id="login-alert" class="alert"></div>
+      <div class="form-group">
+        <label>E-posta</label>
+        <input type="email" id="login-email" placeholder="ornek@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="login-password" placeholder="Şifreniz" autocomplete="current-password">
+      </div>
+      <button class="btn btn-primary" id="login-btn" onclick="doLogin()">Giriş Yap</button>
+      <div class="divider">— veya —</div>
+      <p style="text-align:center;font-size:0.9rem;color:var(--muted)">
+        Hesabınız yok mu?
+        <button class="link-btn" onclick="show('register-screen')">Kayıt Ol</button>
+      </p>
+    </div>
   </div>
+</div>
 
-  <div id="status" class="status"></div>
-
-  <div class="filters">
-    <button class="active" onclick="setFilter('all', this)">Tümü</button>
-    <button onclick="setFilter('active', this)">Bekleyen</button>
-    <button onclick="setFilter('completed', this)">Tamamlanan</button>
+<!-- ② KAYIT -->
+<div id="register-screen" class="screen">
+  <div class="card">
+    <div class="card-header">
+      <div class="icon">🚀</div>
+      <h1>Kayıt Ol</h1>
+      <p>Yeni hesap oluşturun</p>
+    </div>
+    <div class="card-body">
+      <div id="register-alert" class="alert"></div>
+      <div class="form-group">
+        <label>E-posta</label>
+        <input type="email" id="reg-email" placeholder="ornek@email.com" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <label>Şifre</label>
+        <input type="password" id="reg-password" placeholder="En az 6 karakter" autocomplete="new-password">
+      </div>
+      <div class="form-group">
+        <label>Şifre Tekrar</label>
+        <input type="password" id="reg-password2" placeholder="Şifreyi tekrar girin" autocomplete="new-password">
+      </div>
+      <button class="btn btn-primary" id="reg-btn" onclick="doRegister()">Kayıt Ol</button>
+      <button class="btn btn-ghost" onclick="show('login-screen')">Zaten hesabım var</button>
+    </div>
   </div>
+</div>
 
-  <ul class="todo-list" id="todo-list"></ul>
+<!-- ③ EMAIL GÖNDERİLDİ -->
+<div id="email-sent-screen" class="screen">
+  <div class="card">
+    <div class="card-body" style="padding:40px 36px">
+      <div class="big-icon">📬</div>
+      <div class="email-sent-text">
+        <h2>E-postanızı Kontrol Edin</h2>
+        <p style="margin-bottom:16px">
+          <strong id="sent-email-display"></strong> adresine doğrulama bağlantısı gönderdik.
+        </p>
+        <p>Gelen kutunuzu (ve spam klasörünü) kontrol edin, ardından bağlantıya tıklayarak hesabınızı etkinleştirin.</p>
+      </div>
+      <button class="btn btn-ghost" style="margin-top:28px" onclick="show('login-screen')">Giriş ekranına dön</button>
+    </div>
+  </div>
+</div>
 
-  <div class="footer">
-    <span id="remaining">0 görev kaldı</span>
-    <button class="clear-btn" onclick="clearCompleted()">Tamamlananları sil</button>
+<!-- ④ ONAY BAŞARILI -->
+<div id="confirmed-screen" class="screen">
+  <div class="card">
+    <div class="confirmed-body">
+      <div style="font-size:64px">🎉</div>
+      <h2>Hesabınız Doğrulandı!</h2>
+      <p>Artık uygulamaya giriş yapabilirsiniz.</p>
+      <button class="btn btn-primary" onclick="show('login-screen')">Giriş Yap</button>
+    </div>
+  </div>
+</div>
+
+<!-- ⑤ TODO UYGULAMASI -->
+<div id="app-screen" class="screen">
+  <div class="app-header">
+    <div class="app-header-left">
+      <h1>Yapılacaklar</h1>
+      <p id="user-email-display"></p>
+    </div>
+    <button class="logout-btn" onclick="doLogout()">Çıkış</button>
+  </div>
+  <div class="app-body">
+    <div class="input-row">
+      <input type="text" id="todo-input" placeholder="Yeni görev ekle..." maxlength="120">
+      <button class="add-btn" id="add-btn" onclick="addTodo()">Ekle</button>
+    </div>
+    <div id="app-alert" class="app-alert"></div>
+    <div class="filters">
+      <button class="active" onclick="setFilter('all',this)">Tümü</button>
+      <button onclick="setFilter('active',this)">Bekleyen</button>
+      <button onclick="setFilter('completed',this)">Tamamlanan</button>
+    </div>
+    <ul class="todo-list" id="todo-list"></ul>
+    <div class="app-footer">
+      <span id="remaining">0 görev kaldı</span>
+      <button class="clear-btn" onclick="clearCompleted()">Tamamlananları sil</button>
+    </div>
   </div>
 </div>
 
 <script>
+  /* ── CONFIG ── */
   const SUPABASE_URL  = 'https://vadubigubidqvyibomgg.supabase.co';
-  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhZHViaWd1YmlkcXZ5aWJvbWdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3OTU2NTAsImV4cCI6MjA5MjM3MTY1MH0.Q4oqqsS6FTJjmWdWLbvtc0KGJFSq6VbtFdkhF2syzLg';
+  const ANON_KEY      = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhZHViaWd1YmlkcXZ5aWJvbWdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3OTU2NTAsImV4cCI6MjA5MjM3MTY1MH0.Q4oqqsS6FTJjmWdWLbvtc0KGJFSq6VbtFdkhF2syzLg';
 
-  const BASE = `${SUPABASE_URL}/rest/v1/todos`;
-  const HEADERS = {
-    'apikey': SUPABASE_ANON,
-    'Authorization': `Bearer ${SUPABASE_ANON}`,
-    'Content-Type': 'application/json',
-    'Prefer': 'return=representation'
-  };
+  /* ── STATE ── */
+  let session = null;
+  let todos   = [];
+  let filter  = 'all';
 
-  let todos = [];
-  let filter = 'all';
-
-  const input    = document.getElementById('todo-input');
-  const list     = document.getElementById('todo-list');
-  const remaining = document.getElementById('remaining');
-  const addBtn   = document.getElementById('add-btn');
-  const statusEl = document.getElementById('status');
-
-  input.addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
-
-  function showStatus(msg, type) {
-    statusEl.className = `status ${type}`;
-    statusEl.innerHTML = type === 'loading'
-      ? `<span class="spinner"></span>${msg}`
-      : msg;
+  /* ── SCREEN HELPER ── */
+  function show(id) {
+    document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+    const el = document.getElementById(id);
+    if (el) { el.classList.add('active'); el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
   }
-  function clearStatus() { statusEl.className = 'status'; }
 
-  async function api(path, method = 'GET', body) {
-    const res = await fetch(BASE + path, {
+  /* ── AUTH HELPERS ── */
+  function authHeaders(token) {
+    return {
+      'apikey': ANON_KEY,
+      'Authorization': `Bearer ${token || ANON_KEY}`,
+      'Content-Type': 'application/json'
+    };
+  }
+
+  async function authPost(path, body) {
+    const res = await fetch(`${SUPABASE_URL}/auth/v1${path}`, {
+      method: 'POST',
+      headers: authHeaders(),
+      body: JSON.stringify(body)
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error_description || data.msg || data.message || 'Bilinmeyen hata');
+    return data;
+  }
+
+  /* ── REGISTER ── */
+  async function doRegister() {
+    const email = document.getElementById('reg-email').value.trim();
+    const pw    = document.getElementById('reg-password').value;
+    const pw2   = document.getElementById('reg-password2').value;
+    const btn   = document.getElementById('reg-btn');
+    const alert = document.getElementById('register-alert');
+
+    hideAlert(alert);
+    if (!email || !pw) return showAlert(alert, 'E-posta ve şifre zorunludur.', 'error');
+    if (pw !== pw2)    return showAlert(alert, 'Şifreler eşleşmiyor.', 'error');
+    if (pw.length < 6) return showAlert(alert, 'Şifre en az 6 karakter olmalıdır.', 'error');
+
+    btn.disabled = true; btn.textContent = 'Kaydediliyor...';
+    try {
+      await authPost('/signup', {
+        email,
+        password: pw,
+        options: { emailRedirectTo: 'https://izmirtrafikbilirkisi.github.io/todo-app/' }
+      });
+      document.getElementById('sent-email-display').textContent = email;
+      show('email-sent-screen');
+    } catch (e) {
+      showAlert(alert, e.message, 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Kayıt Ol';
+  }
+
+  /* ── LOGIN ── */
+  async function doLogin() {
+    const email = document.getElementById('login-email').value.trim();
+    const pw    = document.getElementById('login-password').value;
+    const btn   = document.getElementById('login-btn');
+    const alert = document.getElementById('login-alert');
+
+    hideAlert(alert);
+    if (!email || !pw) return showAlert(alert, 'E-posta ve şifre zorunludur.', 'error');
+
+    btn.disabled = true; btn.textContent = 'Giriş yapılıyor...';
+    try {
+      const data = await authPost('/token?grant_type=password', { email, password: pw });
+      setSession(data);
+    } catch (e) {
+      let msg = e.message;
+      if (msg.includes('Email not confirmed')) msg = 'E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzu kontrol edin.';
+      if (msg.includes('Invalid login'))       msg = 'E-posta veya şifre hatalı.';
+      showAlert(alert, msg, 'error');
+    }
+    btn.disabled = false; btn.textContent = 'Giriş Yap';
+  }
+
+  /* ── LOGOUT ── */
+  async function doLogout() {
+    if (session) {
+      fetch(`${SUPABASE_URL}/auth/v1/logout`, {
+        method: 'POST', headers: authHeaders(session.access_token)
+      }).catch(() => {});
+    }
+    session = null; todos = [];
+    localStorage.removeItem('sb_session');
+    show('login-screen');
+  }
+
+  /* ── SESSION ── */
+  function setSession(data) {
+    session = data;
+    localStorage.setItem('sb_session', JSON.stringify(data));
+    document.getElementById('user-email-display').textContent = data.user?.email || '';
+    show('app-screen');
+    loadTodos();
+  }
+
+  async function refreshSession(stored) {
+    try {
+      const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=refresh_token`, {
+        method: 'POST',
+        headers: authHeaders(),
+        body: JSON.stringify({ refresh_token: stored.refresh_token })
+      });
+      if (!res.ok) throw new Error();
+      return await res.json();
+    } catch {
+      return null;
+    }
+  }
+
+  /* ── HASH FRAGMENT (email confirmation callback) ── */
+  async function handleHash() {
+    const hash   = window.location.hash.substring(1);
+    const params = new URLSearchParams(hash);
+    const type   = params.get('type');
+    const token  = params.get('access_token');
+
+    if (type === 'signup' && token) {
+      history.replaceState(null, '', window.location.pathname);
+      show('confirmed-screen');
+      return true;
+    }
+    if (token && params.get('refresh_token')) {
+      history.replaceState(null, '', window.location.pathname);
+      const fakeSession = {
+        access_token:  token,
+        refresh_token: params.get('refresh_token'),
+        user: { email: params.get('user_email') || '' }
+      };
+      // fetch real user info
+      try {
+        const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: authHeaders(token) });
+        if (r.ok) {
+          const u = await r.json();
+          fakeSession.user = u;
+        }
+      } catch {}
+      setSession(fakeSession);
+      return true;
+    }
+    return false;
+  }
+
+  /* ── TODOS REST ── */
+  const REST = `${SUPABASE_URL}/rest/v1/todos`;
+
+  function todoHeaders() {
+    return {
+      'apikey': ANON_KEY,
+      'Authorization': `Bearer ${session.access_token}`,
+      'Content-Type': 'application/json',
+      'Prefer': 'return=representation'
+    };
+  }
+
+  async function restCall(path, method = 'GET', body) {
+    const res = await fetch(REST + path, {
       method,
-      headers: HEADERS,
+      headers: todoHeaders(),
       body: body ? JSON.stringify(body) : undefined
     });
     if (!res.ok) {
-      const err = await res.json().catch(() => ({}));
-      throw new Error(err.message || `HTTP ${res.status}`);
+      const e = await res.json().catch(() => ({}));
+      throw new Error(e.message || `HTTP ${res.status}`);
     }
-    if (res.status === 204) return [];
-    return res.json();
+    return res.status === 204 ? [] : res.json();
   }
 
   async function loadTodos() {
-    showStatus('Yükleniyor...', 'loading');
+    showAppAlert('Yükleniyor...', 'loading');
     try {
-      todos = await api('?order=created_at.asc');
-      clearStatus();
-    } catch (e) {
-      showStatus('Yüklenemedi: ' + e.message, 'error');
-    }
+      todos = await restCall('?order=created_at.asc');
+      hideAppAlert();
+    } catch (e) { showAppAlert('Yüklenemedi: ' + e.message, 'error'); }
     render();
   }
 
   async function addTodo() {
-    const text = input.value.trim();
+    const text = document.getElementById('todo-input').value.trim();
     if (!text) return;
-    addBtn.disabled = true;
+    const btn = document.getElementById('add-btn');
+    btn.disabled = true;
     try {
-      const [todo] = await api('', 'POST', { text, completed: false });
+      const [todo] = await restCall('', 'POST', { text, completed: false, user_id: session.user.id });
       todos.push(todo);
-      input.value = '';
-      clearStatus();
-    } catch (e) {
-      showStatus('Eklenemedi: ' + e.message, 'error');
-    }
-    addBtn.disabled = false;
+      document.getElementById('todo-input').value = '';
+      hideAppAlert();
+    } catch (e) { showAppAlert('Eklenemedi: ' + e.message, 'error'); }
+    btn.disabled = false;
     render();
   }
 
   async function toggleTodo(id, completed) {
     try {
-      const [updated] = await api(`?id=eq.${id}`, 'PATCH', { completed });
-      const idx = todos.findIndex(t => t.id === id);
-      if (idx !== -1) todos[idx] = updated;
-      clearStatus();
-    } catch (e) {
-      showStatus('Güncellenemedi: ' + e.message, 'error');
-    }
+      const [u] = await restCall(`?id=eq.${id}`, 'PATCH', { completed });
+      const i = todos.findIndex(t => t.id === id);
+      if (i !== -1) todos[i] = u;
+      hideAppAlert();
+    } catch (e) { showAppAlert('Güncellenemedi: ' + e.message, 'error'); }
     render();
   }
 
   async function deleteTodo(id) {
     try {
-      await api(`?id=eq.${id}`, 'DELETE');
+      await restCall(`?id=eq.${id}`, 'DELETE');
       todos = todos.filter(t => t.id !== id);
-      clearStatus();
-    } catch (e) {
-      showStatus('Silinemedi: ' + e.message, 'error');
-    }
+      hideAppAlert();
+    } catch (e) { showAppAlert('Silinemedi: ' + e.message, 'error'); }
     render();
   }
 
@@ -265,12 +599,10 @@
     const ids = todos.filter(t => t.completed).map(t => t.id);
     if (!ids.length) return;
     try {
-      await api(`?id=in.(${ids.join(',')})`, 'DELETE');
+      await restCall(`?id=in.(${ids.join(',')})`, 'DELETE');
       todos = todos.filter(t => !t.completed);
-      clearStatus();
-    } catch (e) {
-      showStatus('Silinemedi: ' + e.message, 'error');
-    }
+      hideAppAlert();
+    } catch (e) { showAppAlert('Silinemedi: ' + e.message, 'error'); }
     render();
   }
 
@@ -287,30 +619,68 @@
       if (filter === 'completed') return  t.completed;
       return true;
     });
-
-    const activeCount = todos.filter(t => !t.completed).length;
-    remaining.textContent = `${activeCount} görev kaldı`;
-
-    if (visible.length === 0) {
-      list.innerHTML = '<p class="empty">Görev yok</p>';
-      return;
+    const cnt = todos.filter(t => !t.completed).length;
+    document.getElementById('remaining').textContent = `${cnt} görev kaldı`;
+    const list = document.getElementById('todo-list');
+    if (!visible.length) {
+      list.innerHTML = '<p class="empty">Görev yok</p>'; return;
     }
-
     list.innerHTML = visible.map(t => `
       <li class="todo-item ${t.completed ? 'completed' : ''}">
-        <input type="checkbox" ${t.completed ? 'checked' : ''}
-          onchange="toggleTodo(${t.id}, ${!t.completed})">
-        <span class="todo-text">${escapeHtml(t.text)}</span>
-        <button class="delete-btn" onclick="deleteTodo(${t.id})" title="Sil">&#x2715;</button>
-      </li>
-    `).join('');
+        <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id},${!t.completed})">
+        <span class="todo-text">${esc(t.text)}</span>
+        <button class="del-btn" onclick="deleteTodo(${t.id})" title="Sil">✕</button>
+      </li>`).join('');
   }
 
-  function escapeHtml(str) {
-    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  /* ── UTILS ── */
+  function esc(s) {
+    return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+  function showAlert(el, msg, type) {
+    el.className = `alert show alert-${type}`; el.textContent = msg;
+  }
+  function hideAlert(el) { el.className = 'alert'; el.textContent = ''; }
+  function showAppAlert(msg, type) {
+    const el = document.getElementById('app-alert');
+    el.className = `app-alert show ${type}`;
+    el.innerHTML = type === 'loading' ? `<span class="spinner"></span>${msg}` : msg;
+  }
+  function hideAppAlert() {
+    const el = document.getElementById('app-alert');
+    el.className = 'app-alert'; el.textContent = '';
   }
 
-  loadTodos();
+  /* ── ENTER TUŞLARI ── */
+  document.getElementById('todo-input').addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+  document.getElementById('login-password').addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); });
+  document.getElementById('reg-password2').addEventListener('keydown', e => { if (e.key === 'Enter') doRegister(); });
+
+  /* ── BAŞLANGIÇ ── */
+  (async () => {
+    // 1. URL hash'ini kontrol et (onay e-postasından dönüş)
+    const handled = await handleHash();
+    if (handled) return;
+
+    // 2. Kayıtlı oturumu kontrol et
+    const stored = JSON.parse(localStorage.getItem('sb_session') || 'null');
+    if (stored?.access_token) {
+      // Token hâlâ geçerli mi?
+      const r = await fetch(`${SUPABASE_URL}/auth/v1/user`, { headers: authHeaders(stored.access_token) });
+      if (r.ok) {
+        const user = await r.json();
+        stored.user = user;
+        setSession(stored);
+        return;
+      }
+      // Refresh dene
+      const refreshed = await refreshSession(stored);
+      if (refreshed?.access_token) { setSession(refreshed); return; }
+      localStorage.removeItem('sb_session');
+    }
+
+    show('login-screen');
+  })();
 </script>
 </body>
 </html>
