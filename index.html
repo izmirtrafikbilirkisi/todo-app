@@ -5,11 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Todo Uygulaması</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
     body {
       font-family: 'Segoe UI', sans-serif;
@@ -24,23 +20,15 @@
     .container {
       background: #fff;
       border-radius: 12px;
-      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
       width: 100%;
       max-width: 480px;
       padding: 32px;
     }
 
-    h1 {
-      font-size: 1.6rem;
-      color: #1a1a2e;
-      margin-bottom: 24px;
-    }
+    h1 { font-size: 1.6rem; color: #1a1a2e; margin-bottom: 24px; }
 
-    .input-row {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 24px;
-    }
+    .input-row { display: flex; gap: 8px; margin-bottom: 24px; }
 
     .input-row input {
       flex: 1;
@@ -51,10 +39,7 @@
       outline: none;
       transition: border-color 0.2s;
     }
-
-    .input-row input:focus {
-      border-color: #6366f1;
-    }
+    .input-row input:focus { border-color: #6366f1; }
 
     .input-row button {
       padding: 10px 18px;
@@ -66,17 +51,10 @@
       cursor: pointer;
       transition: background 0.2s;
     }
+    .input-row button:hover { background: #4f46e5; }
+    .input-row button:disabled { background: #a5b4fc; cursor: not-allowed; }
 
-    .input-row button:hover {
-      background: #4f46e5;
-    }
-
-    .filters {
-      display: flex;
-      gap: 6px;
-      margin-bottom: 16px;
-    }
-
+    .filters { display: flex; gap: 6px; margin-bottom: 16px; }
     .filters button {
       padding: 6px 14px;
       border: 2px solid #e2e8f0;
@@ -87,19 +65,9 @@
       color: #64748b;
       transition: all 0.2s;
     }
+    .filters button.active { border-color: #6366f1; background: #6366f1; color: #fff; }
 
-    .filters button.active {
-      border-color: #6366f1;
-      background: #6366f1;
-      color: #fff;
-    }
-
-    .todo-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
+    .todo-list { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 
     .todo-item {
       display: flex;
@@ -110,56 +78,27 @@
       border-radius: 8px;
       transition: border-color 0.2s;
     }
-
-    .todo-item:hover {
-      border-color: #c7d2fe;
-    }
-
-    .todo-item.completed {
-      opacity: 0.55;
-    }
+    .todo-item:hover { border-color: #c7d2fe; }
+    .todo-item.completed { opacity: 0.55; }
 
     .todo-item input[type="checkbox"] {
-      width: 18px;
-      height: 18px;
+      width: 18px; height: 18px;
       accent-color: #6366f1;
-      cursor: pointer;
-      flex-shrink: 0;
+      cursor: pointer; flex-shrink: 0;
     }
 
-    .todo-text {
-      flex: 1;
-      font-size: 0.95rem;
-      color: #1a1a2e;
-      word-break: break-word;
-    }
-
-    .todo-item.completed .todo-text {
-      text-decoration: line-through;
-      color: #94a3b8;
-    }
+    .todo-text { flex: 1; font-size: 0.95rem; color: #1a1a2e; word-break: break-word; }
+    .todo-item.completed .todo-text { text-decoration: line-through; color: #94a3b8; }
 
     .delete-btn {
-      background: none;
-      border: none;
-      color: #cbd5e1;
-      font-size: 1.1rem;
-      cursor: pointer;
-      line-height: 1;
-      transition: color 0.2s;
-      flex-shrink: 0;
+      background: none; border: none;
+      color: #cbd5e1; font-size: 1.1rem;
+      cursor: pointer; line-height: 1;
+      transition: color 0.2s; flex-shrink: 0;
     }
+    .delete-btn:hover { color: #ef4444; }
 
-    .delete-btn:hover {
-      color: #ef4444;
-    }
-
-    .empty {
-      text-align: center;
-      color: #94a3b8;
-      font-size: 0.9rem;
-      padding: 32px 0;
-    }
+    .empty { text-align: center; color: #94a3b8; font-size: 0.9rem; padding: 32px 0; }
 
     .footer {
       margin-top: 20px;
@@ -171,123 +110,207 @@
     }
 
     .clear-btn {
-      background: none;
-      border: none;
-      color: #94a3b8;
-      cursor: pointer;
+      background: none; border: none;
+      color: #94a3b8; cursor: pointer;
       font-size: 0.82rem;
       text-decoration: underline;
       transition: color 0.2s;
     }
+    .clear-btn:hover { color: #ef4444; }
 
-    .clear-btn:hover {
-      color: #ef4444;
+    .status {
+      font-size: 0.78rem;
+      padding: 4px 10px;
+      border-radius: 6px;
+      margin-bottom: 12px;
+      display: none;
     }
+    .status.error { display: block; background: #fee2e2; color: #dc2626; }
+    .status.loading { display: block; background: #e0e7ff; color: #4f46e5; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px; height: 14px;
+      border: 2px solid #c7d2fe;
+      border-top-color: #6366f1;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 4px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Yapılacaklar</h1>
+<div class="container">
+  <h1>Yapılacaklar</h1>
 
-    <div class="input-row">
-      <input type="text" id="todo-input" placeholder="Yeni görev ekle..." maxlength="120">
-      <button onclick="addTodo()">Ekle</button>
-    </div>
-
-    <div class="filters">
-      <button class="active" onclick="setFilter('all', this)">Tümü</button>
-      <button onclick="setFilter('active', this)">Bekleyen</button>
-      <button onclick="setFilter('completed', this)">Tamamlanan</button>
-    </div>
-
-    <ul class="todo-list" id="todo-list"></ul>
-
-    <div class="footer">
-      <span id="remaining">0 görev kaldı</span>
-      <button class="clear-btn" onclick="clearCompleted()">Tamamlananları sil</button>
-    </div>
+  <div class="input-row">
+    <input type="text" id="todo-input" placeholder="Yeni görev ekle..." maxlength="120">
+    <button id="add-btn" onclick="addTodo()">Ekle</button>
   </div>
 
-  <script>
-    let todos = JSON.parse(localStorage.getItem('todos') || '[]');
-    let filter = 'all';
+  <div id="status" class="status"></div>
 
-    const input = document.getElementById('todo-input');
-    const list = document.getElementById('todo-list');
-    const remaining = document.getElementById('remaining');
+  <div class="filters">
+    <button class="active" onclick="setFilter('all', this)">Tümü</button>
+    <button onclick="setFilter('active', this)">Bekleyen</button>
+    <button onclick="setFilter('completed', this)">Tamamlanan</button>
+  </div>
 
-    input.addEventListener('keydown', e => {
-      if (e.key === 'Enter') addTodo();
+  <ul class="todo-list" id="todo-list"></ul>
+
+  <div class="footer">
+    <span id="remaining">0 görev kaldı</span>
+    <button class="clear-btn" onclick="clearCompleted()">Tamamlananları sil</button>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL  = 'https://vadubigubidqvyibomgg.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InZhZHViaWd1YmlkcXZ5aWJvbWdnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY3OTU2NTAsImV4cCI6MjA5MjM3MTY1MH0.Q4oqqsS6FTJjmWdWLbvtc0KGJFSq6VbtFdkhF2syzLg';
+
+  const BASE = `${SUPABASE_URL}/rest/v1/todos`;
+  const HEADERS = {
+    'apikey': SUPABASE_ANON,
+    'Authorization': `Bearer ${SUPABASE_ANON}`,
+    'Content-Type': 'application/json',
+    'Prefer': 'return=representation'
+  };
+
+  let todos = [];
+  let filter = 'all';
+
+  const input    = document.getElementById('todo-input');
+  const list     = document.getElementById('todo-list');
+  const remaining = document.getElementById('remaining');
+  const addBtn   = document.getElementById('add-btn');
+  const statusEl = document.getElementById('status');
+
+  input.addEventListener('keydown', e => { if (e.key === 'Enter') addTodo(); });
+
+  function showStatus(msg, type) {
+    statusEl.className = `status ${type}`;
+    statusEl.innerHTML = type === 'loading'
+      ? `<span class="spinner"></span>${msg}`
+      : msg;
+  }
+  function clearStatus() { statusEl.className = 'status'; }
+
+  async function api(path, method = 'GET', body) {
+    const res = await fetch(BASE + path, {
+      method,
+      headers: HEADERS,
+      body: body ? JSON.stringify(body) : undefined
+    });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.message || `HTTP ${res.status}`);
+    }
+    if (res.status === 204) return [];
+    return res.json();
+  }
+
+  async function loadTodos() {
+    showStatus('Yükleniyor...', 'loading');
+    try {
+      todos = await api('?order=created_at.asc');
+      clearStatus();
+    } catch (e) {
+      showStatus('Yüklenemedi: ' + e.message, 'error');
+    }
+    render();
+  }
+
+  async function addTodo() {
+    const text = input.value.trim();
+    if (!text) return;
+    addBtn.disabled = true;
+    try {
+      const [todo] = await api('', 'POST', { text, completed: false });
+      todos.push(todo);
+      input.value = '';
+      clearStatus();
+    } catch (e) {
+      showStatus('Eklenemedi: ' + e.message, 'error');
+    }
+    addBtn.disabled = false;
+    render();
+  }
+
+  async function toggleTodo(id, completed) {
+    try {
+      const [updated] = await api(`?id=eq.${id}`, 'PATCH', { completed });
+      const idx = todos.findIndex(t => t.id === id);
+      if (idx !== -1) todos[idx] = updated;
+      clearStatus();
+    } catch (e) {
+      showStatus('Güncellenemedi: ' + e.message, 'error');
+    }
+    render();
+  }
+
+  async function deleteTodo(id) {
+    try {
+      await api(`?id=eq.${id}`, 'DELETE');
+      todos = todos.filter(t => t.id !== id);
+      clearStatus();
+    } catch (e) {
+      showStatus('Silinemedi: ' + e.message, 'error');
+    }
+    render();
+  }
+
+  async function clearCompleted() {
+    const ids = todos.filter(t => t.completed).map(t => t.id);
+    if (!ids.length) return;
+    try {
+      await api(`?id=in.(${ids.join(',')})`, 'DELETE');
+      todos = todos.filter(t => !t.completed);
+      clearStatus();
+    } catch (e) {
+      showStatus('Silinemedi: ' + e.message, 'error');
+    }
+    render();
+  }
+
+  function setFilter(f, btn) {
+    filter = f;
+    document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    render();
+  }
+
+  function render() {
+    const visible = todos.filter(t => {
+      if (filter === 'active')    return !t.completed;
+      if (filter === 'completed') return  t.completed;
+      return true;
     });
 
-    function addTodo() {
-      const text = input.value.trim();
-      if (!text) return;
-      todos.push({ id: Date.now(), text, completed: false });
-      input.value = '';
-      save();
-      render();
+    const activeCount = todos.filter(t => !t.completed).length;
+    remaining.textContent = `${activeCount} görev kaldı`;
+
+    if (visible.length === 0) {
+      list.innerHTML = '<p class="empty">Görev yok</p>';
+      return;
     }
 
-    function toggleTodo(id) {
-      const todo = todos.find(t => t.id === id);
-      if (todo) todo.completed = !todo.completed;
-      save();
-      render();
-    }
+    list.innerHTML = visible.map(t => `
+      <li class="todo-item ${t.completed ? 'completed' : ''}">
+        <input type="checkbox" ${t.completed ? 'checked' : ''}
+          onchange="toggleTodo(${t.id}, ${!t.completed})">
+        <span class="todo-text">${escapeHtml(t.text)}</span>
+        <button class="delete-btn" onclick="deleteTodo(${t.id})" title="Sil">&#x2715;</button>
+      </li>
+    `).join('');
+  }
 
-    function deleteTodo(id) {
-      todos = todos.filter(t => t.id !== id);
-      save();
-      render();
-    }
+  function escapeHtml(str) {
+    return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
 
-    function clearCompleted() {
-      todos = todos.filter(t => !t.completed);
-      save();
-      render();
-    }
-
-    function setFilter(f, btn) {
-      filter = f;
-      document.querySelectorAll('.filters button').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      render();
-    }
-
-    function save() {
-      localStorage.setItem('todos', JSON.stringify(todos));
-    }
-
-    function render() {
-      const visible = todos.filter(t => {
-        if (filter === 'active') return !t.completed;
-        if (filter === 'completed') return t.completed;
-        return true;
-      });
-
-      const activeCount = todos.filter(t => !t.completed).length;
-      remaining.textContent = `${activeCount} görev kaldı`;
-
-      if (visible.length === 0) {
-        list.innerHTML = '<p class="empty">Görev yok</p>';
-        return;
-      }
-
-      list.innerHTML = visible.map(t => `
-        <li class="todo-item ${t.completed ? 'completed' : ''}">
-          <input type="checkbox" ${t.completed ? 'checked' : ''} onchange="toggleTodo(${t.id})">
-          <span class="todo-text">${escapeHtml(t.text)}</span>
-          <button class="delete-btn" onclick="deleteTodo(${t.id})" title="Sil">&#x2715;</button>
-        </li>
-      `).join('');
-    }
-
-    function escapeHtml(str) {
-      return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    }
-
-    render();
-  </script>
+  loadTodos();
+</script>
 </body>
 </html>
